@@ -1,4 +1,5 @@
 import unittest
+from openfermion_psi4_qpu.mcp_client import call_tool
 from openfermion_psi4_qpu import quantumlib_metadata, tutorial_hydrogen
 
 
@@ -11,6 +12,13 @@ class OpenFermionPsi4AdapterTests(unittest.TestCase):
             chem = tutorial_hydrogen(d)["structuredContent"]
             self.assertAlmostEqual(chem["molecule"]["bondLength"], d, places=4)
             self.assertLess(chem["molecule"]["hartreeFock"], -1.0)
+
+
+    def test_full_use_cases(self) -> None:
+        from openfermion_psi4_qpu.mcp_client import assert_proof_receipt
+        assert_proof_receipt(tutorial_hydrogen(0.7414))
+        with self.assertRaises(RuntimeError):
+            tutorial_hydrogen(0)
 
 
 if __name__ == "__main__":

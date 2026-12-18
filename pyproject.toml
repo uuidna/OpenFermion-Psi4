@@ -1,7 +1,8 @@
 [project]
 name = "openfermion-psi4-qpu"
-version = "0.1.0"
+version = "1.1.1"
 description = "OpenFermion plugin to interface with the electronic structure package Psi4. \u2014 adapter for qpu.uuidna.com"
+license = { text = "CC-BY-NC-ND-4.0" }
 requires-python = ">=3.9"
 
 [build-system]
