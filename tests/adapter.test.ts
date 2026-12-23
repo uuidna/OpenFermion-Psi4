@@ -1,18 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assertProofReceipt, callQpuTool, callQpuToolExpectError, getQuantumlibEntry, listQpuTools, REPOSITORY, runModelProbe } from "../src/index.ts";
+import { spawnSync } from "node:child_process";
+import { quantumlibMetadata, REPOSITORY, tutorialHydrogen } from "../src/index.ts";
 
-test(`${REPOSITORY} TypeScript adapter connects cleanly and tests all mapped tools`, async () => {
-  const { tools } = await listQpuTools();
-  assert.ok(tools.some((t) => t.name === "chemistry-simulation"));
-  const meta = await getQuantumlibEntry();
-  assert.equal(meta.structuredContent.repositories[0].sealed, true);
-  assertProofReceipt(meta);
+const noPsi4 = spawnSync("psi4", ["--version"]).error
+  ? "psi4 executable not on PATH (Psi4 is distributed through conda); openfermionpsi4.run_psi4 needs it"
+  : false;
 
-  for (const d of [0.7, 0.7414, 1.5]) {
-    const r = await callQpuTool("chemistry-simulation", { bond_length: d });
-    assertProofReceipt(r);
-    assert.equal((r.structuredContent.molecule as { bondLength: number }).bondLength, d);
-  }
-  await callQpuToolExpectError("chemistry-simulation", { bond_length: 0 });
+test(`${REPOSITORY} TypeScript adapter names upstream OpenFermion-Psi4 and rejects bad input`, () => {
+  assert.equal(quantumlibMetadata().package, "openfermionpsi4");
+  assert.throws(() => tutorialHydrogen(0), /positive/);
+});
+
+test(`${REPOSITORY} TypeScript adapter computes H2 through Psi4`, { skip: noPsi4 }, () => {
+  const h2 = tutorialHydrogen(0.7414);
+  assert.ok(Math.abs(h2.molecule.hartreeFock - -1.1167) < 1e-3);
+  assert.ok(Math.abs(h2.molecule.fci - -1.1373) < 1e-3);
 });
